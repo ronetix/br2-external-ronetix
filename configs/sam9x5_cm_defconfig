@@ -72,3 +72,7 @@ BR2_PACKAGE_HOST_SAM_BA=y
 # See board/ronetix/README.md's "modtest" section.
 BR2_PACKAGE_MODTEST=y
 BR2_PACKAGE_MODTEST_SAM9X5_CM=y
+
+# Bring up eth0 via DHCP automatically at boot (generates the
+# /etc/network/interfaces "auto eth0 / iface eth0 inet dhcp" stanza).
+BR2_SYSTEM_DHCP="eth0"
