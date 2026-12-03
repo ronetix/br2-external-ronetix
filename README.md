@@ -198,6 +198,12 @@ workspace/
 └── output-*/                   # Generated build output directories
 ```
 
+Show usage and the list of all available defconfigs:
+
+```bash
+./build.sh --help
+```
+
 Run the default configuration (`sama5d3x_cm_test_defconfig`):
 
 ```bash

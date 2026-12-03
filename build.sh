@@ -31,6 +31,7 @@ set -e
 # Output directories are generated automatically, one per defconfig.
 #
 # Usage:
+#   ./build.sh --help
 #   ./build.sh
 #   ./build.sh sama5d3x_cm_defconfig
 #   ./build.sh sama5d3x_cm_test_defconfig
@@ -43,12 +44,70 @@ set -e
 # ---------------------------------------------------------------------
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+DEFAULT_DEFCONFIG="sama5d3x_cm_test_defconfig"
+
+
+# ---------------------------------------------------------------------
+# Print usage, listing every defconfig found in configs/.
+# The list is generated at runtime, so new defconfigs show up
+# automatically.
+# ---------------------------------------------------------------------
+usage() {
+    local name cfg
+    name="$(basename "$0")"
+
+    cat <<EOF
+Usage: $name [-h|--help] [DEFCONFIG [MAKE_TARGET...]]
+
+Build a Ronetix Buildroot image using the BR2_EXTERNAL tree in
+$SCRIPT_DIR
+
+Arguments:
+  DEFCONFIG      Buildroot defconfig to use (default: $DEFAULT_DEFCONFIG).
+                 Output goes to ../output-<board>, where <board> is the
+                 defconfig name without the "_defconfig" suffix.
+  MAKE_TARGET    Optional Buildroot make targets (e.g. linux-rebuild,
+                 menuconfig, clean). Without targets, the full image is built.
+
+Options:
+  -h, --help     Show this help and exit.
+
+Available defconfigs:
+EOF
+    for cfg in "$SCRIPT_DIR"/configs/*_defconfig; do
+        [ -e "$cfg" ] || continue
+        cfg="$(basename "$cfg")"
+        if [ "$cfg" = "$DEFAULT_DEFCONFIG" ]; then
+            printf '  %-36s (default)\n' "$cfg"
+        else
+            printf '  %s\n' "$cfg"
+        fi
+    done
+
+    echo
+    echo "Examples:"
+    echo "  $name"
+    for cfg in "$SCRIPT_DIR"/configs/*_defconfig; do
+        [ -e "$cfg" ] || continue
+        echo "  $name $(basename "$cfg")"
+    done
+    echo "  $name $DEFAULT_DEFCONFIG linux-rebuild"
+    echo "  $name $DEFAULT_DEFCONFIG menuconfig"
+}
+
+case "$1" in
+    -h|--help)
+        usage
+        exit 0
+        ;;
+esac
+
 
 # ---------------------------------------------------------------------
 # Select the Buildroot defconfig.
 # The first command-line argument overrides the default configuration.
 # ---------------------------------------------------------------------
-DEFCONFIG="${1:-sama5d3x_cm_test_defconfig}"
+DEFCONFIG="${1:-$DEFAULT_DEFCONFIG}"
 
 
 # ---------------------------------------------------------------------
