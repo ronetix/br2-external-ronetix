@@ -45,6 +45,17 @@ config BR2_PACKAGE_MODTEST_SAM9X5_CM
 
 endchoice
 
+config BR2_PACKAGE_MODTEST_ETH_NO_PHY
+	bool "board variant without Ethernet PHY"
+	help
+	  Build the test image for a board variant without an Ethernet
+	  PHY. The Ethernet check then passes only if no PHY is found on
+	  the MDIO bus, and fails if one is found, so a board with a PHY
+	  tested with this image fails instead of passing untested.
+
+	  Leave this off for the variant with an Ethernet PHY: the
+	  Ethernet check then requires a link and a DHCP lease.
+
 config BR2_PACKAGE_MODTEST_AUTOSTART
 	bool "run automatically at boot"
 	help

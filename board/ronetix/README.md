@@ -80,6 +80,15 @@ Two pieces, both installed to the target's `/usr/bin/`:
     (default 8) instead of a fixed sleep, so a fast link returns
     immediately and a slower one isn't failed on a race; makes one
     bounded `udhcpc` attempt if no lease is already present.
+    Which board variant to expect is fixed by the image, not detected,
+    via `ETH_EXPECT` in `modtest.env` (`phy`, the default, or `none`
+    from `BR2_PACKAGE_MODTEST_ETH_NO_PHY`). The check first lists the
+    PHYs the kernel found on the MDIO bus (`/sys/bus/mdio_bus/devices`):
+    with `phy`, no PHY is a FAIL and the link/DHCP test runs otherwise;
+    with `none`, no PHY is a PASS and a PHY found is a FAIL. So a wrong
+    image for the board fails instead of passing with Ethernet
+    untested. The start of the output shows the variant
+    (`INFO variant=ethernet-phy` or `variant=no-ethernet-phy`).
   - **i2c** — bus-presence check (one device answering is enough) for
     each bus number listed in `I2C_BUSES`. Empty (default) reports
     SKIP — the board's I2C buses haven't been characterized for a
@@ -393,6 +402,15 @@ Patches (3 kernel + 4 U-Boot):
 Ethernet all confirmed working on real sama5d3x-cm hardware. modtest's
 `ronetix_sama5d3x_cm_test_defconfig` image, with its GPIO loopback test and
 functional checks, confirmed working end-to-end on real hardware.**
+
+**Variant without Ethernet PHY:** the production image
+(`ronetix_sama5d3x_cm_defconfig`) is the same for both variants; on a
+board without PHY eth0 just stays down. For production testing there are
+two images: `ronetix_sama5d3x_cm_test_defconfig` (with PHY) and
+`ronetix_sama5d3x_cm_nophy_test_defconfig` (without PHY). Both use
+`sama5d35ek-modtest.dts` with eth0 enabled, so the nophy image can verify
+that no PHY is present; it sets `BR2_PACKAGE_MODTEST_ETH_NO_PHY` and has
+no DHCP at boot (see the **eth** check above).
 
 ## sam9x5-cm
 

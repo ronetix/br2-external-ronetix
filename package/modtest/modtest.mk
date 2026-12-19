@@ -54,6 +54,9 @@ define MODTEST_INSTALL_TARGET_CMDS
 	$(if $(wildcard $(MODTEST_PAIRS_FILE)), \
 		$(INSTALL) -D -m 0644 $(MODTEST_PAIRS_FILE) \
 			$(TARGET_DIR)/etc/modtest/pins.pairs)
+	$(if $(BR2_PACKAGE_MODTEST_ETH_NO_PHY), \
+		printf '\n# Board variant without Ethernet PHY\nETH_EXPECT=none\n' \
+			>> $(TARGET_DIR)/etc/modtest/modtest.env)
 endef
 
 ifeq ($(BR2_PACKAGE_MODTEST_AUTOSTART),y)

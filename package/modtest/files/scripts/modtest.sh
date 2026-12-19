@@ -96,6 +96,9 @@ BAR="------------------------------------------------------------------------"
 
 PAIRMAP=${PAIRMAP:-/etc/modtest/pins.pairs}
 ETH_IF=${ETH_IF:-eth0}
+# phy: the board has an Ethernet PHY (link and DHCP lease required).
+# none: board variant without PHY (no PHY may be found on the MDIO bus).
+ETH_EXPECT=${ETH_EXPECT:-phy}
 MMC_DEV=${MMC_DEV:-}
 MTD_PART_LABEL=${MTD_PART_LABEL:-rootfs}
 DDR_TEST_SIZE=${DDR_TEST_SIZE:-256K}
@@ -146,6 +149,11 @@ else
 	printf '%sMODTEST start%s time=%s\n' "$c_bold" "$c_reset" "$stamp"
 fi
 printf '%sINFO%s kernel=%s machine=%s\n' "$c_dim" "$c_reset" "$(uname -r)" "$(uname -m)"
+if [ "$ETH_EXPECT" = none ]; then
+	printf '%sINFO%s variant=no-ethernet-phy\n' "$c_dim" "$c_reset"
+else
+	printf '%sINFO%s variant=ethernet-phy\n' "$c_dim" "$c_reset"
+fi
 
 # A 2s window to abort right at startup, e.g. to skip a run whose DDR/other
 # test settings are known to be too slow for this station without editing
@@ -394,15 +402,30 @@ test_eth() {
 	fi
 }
 
-# check for a  /etc/network/interfaces entry for eth0, which is the
-# only interface on any of these three boards. If present, run the test
-# against it; if not, skip it. This avoids a false FAIL on a board that
-# has no eth0 at all (e.g. a production test carrier that doesn't wire it up) 
-# or a board that has eth0 but is configured to not bring it up at boot.
-if grep -qE '^[[:space:]]*iface[[:space:]]+eth0([[:space:]]|$)' /etc/network/interfaces; then
-	test_eth
+# PHYs the kernel found on the MDIO bus, as "name(phy_id) ...". A PHY
+# address in the device tree with nothing behind it is not registered,
+# so on a board without PHY this is empty.
+eth_phys() {
+	for d in /sys/bus/mdio_bus/devices/*; do
+		[ -e "$d/phy_id" ] || continue
+		printf '%s(%s) ' "${d##*/}" "$(cat "$d/phy_id" 2>/dev/null)"
+	done
+}
+
+# The variant is fixed by the image (ETH_EXPECT, see modtest.env), not
+# detected: a defective PHY must not make a board look like the variant
+# without PHY. A wrong image for the board therefore fails as well.
+phys=$(eth_phys)
+if [ "$ETH_EXPECT" = none ]; then
+	if [ -n "$phys" ]; then
+		record eth FAIL "PHY found (${phys% }), but this image is for the variant without Ethernet PHY"
+	else
+		record eth PASS "no PHY found, as expected for the variant without Ethernet PHY"
+	fi
+elif [ -z "$phys" ]; then
+	record eth FAIL "no Ethernet PHY found on the MDIO bus (wrong image for a board without PHY?)"
 else
-	record eth SKIP "eth0 not configured in /etc/network/interfaces"	
+	test_eth
 fi
 
 
