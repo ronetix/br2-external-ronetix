@@ -1,1 +1,2 @@
 source "$BR2_EXTERNAL_RONETIX_PATH/package/modtest/Config.in"
+source "$BR2_EXTERNAL_RONETIX_PATH/package/ronetix-firmware-bcm43752/Config.in"

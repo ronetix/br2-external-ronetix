@@ -1,3 +1,2 @@
 name: RONETIX
-desc: Ronetix SAMA5D3X-CM, PM9G45 and SAM9X5-CM board support (patch-queue
-      on top of linux4microchip/buildroot-mchp)
+desc: Ronetix SoM support: PM9G45, SAM9X5-CM, SAMA5D3X-CM, RNX-iMX93-SMARC

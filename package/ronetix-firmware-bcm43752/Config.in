@@ -1,0 +1,7 @@
+config BR2_PACKAGE_RONETIX_FIRMWARE_BCM43752
+	bool "ronetix-firmware-bcm43752"
+	help
+	  Firmware of the AP6275S (BCM43752A2) WiFi/Bluetooth module on
+	  the Ronetix i.MX93 SoMs, for the brcmfmac and btbcm drivers.
+
+	  https://github.com/ronetix/linux-firmware

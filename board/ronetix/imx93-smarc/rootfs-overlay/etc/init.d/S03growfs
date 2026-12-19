@@ -1,0 +1,7 @@
+#!/bin/sh
+# Grow the root partition to the size of the eMMC/SD card (first boot only)
+case "$1" in
+	start) /usr/sbin/ronetix-growfs ;;
+	stop|restart|reload) ;;
+	*) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac

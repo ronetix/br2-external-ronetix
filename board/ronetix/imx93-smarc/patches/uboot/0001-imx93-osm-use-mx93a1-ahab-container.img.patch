@@ -1,0 +1,19 @@
+imx93-osm: use the ELE container mx93a1-ahab-container.img
+
+Buildroot installs the ELE container under its original name. Use it
+directly instead of the CPU revision independent mx93-ahab-container.img,
+which only tools/imx_build_firmware.sh creates.
+
+Upstream: N/A, Buildroot specific
+Signed-off-by: Ilko Iliev <iliev@ronetix.at>
+
+--- a/board/ronetix/imx93-osm/imximage.cfg
++++ b/board/ronetix/imx93-osm/imximage.cfg
+@@ -8,6 +8,6 @@
+ 
+ BOOT_FROM SD 0x400
+ SOC_TYPE IMX9
+-APPEND mx93-ahab-container.img
++APPEND mx93a1-ahab-container.img
+ CONTAINER
+ IMAGE A55 u-boot-spl-ddr.bin 0x2049A000
