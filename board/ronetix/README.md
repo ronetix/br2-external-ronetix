@@ -237,7 +237,7 @@ reflashing after changing a single package.
 |---|---|---|
 | Kernel | `https://github.com/linux4microchip/linux.git` | commit `c5ee3b5209256990ae272d97b69103e3289f2190` (tip of `linux-6.6-mchp` as of 2026-09-14) |
 | U-Boot | `https://github.com/linux4sam/u-boot-at91.git` | commit `ffe4012789d5742fdd96c0e238138b1e83e4f460` (tip of `u-boot-2024.07-mchp` as of 2026-09-14) |
-| AT91Bootstrap3 | `https://github.com/ronetix/at91bootstrap.git` | commit `59ffeeb9e6a2c9952d5a79db5f94e8fd521656b9` (branch `at91bootstrap-3.10.4_rnx`), defconfig `pm9g45_nf_uboot` (`contrib/board/ronetix/pm9g45/`) |
+| AT91Bootstrap3 | `https://github.com/ronetix/at91bootstrap.git` | commit `e4aa5e99d57aad895a5076f8e82b7492de7ac9e2` (branch `at91bootstrap-3.10.4_rnx`), defconfig `pm9g45_nf_uboot` (`contrib/board/ronetix/pm9g45/`) |
 
 Kernel, U-Boot and AT91Bootstrap3 are downloaded as GitHub tarballs of a
 fixed commit (`$(call github,...)` in the defconfig), checked against the
@@ -332,7 +332,7 @@ that check does).
 |---|---|---|
 | Kernel | `linux4microchip/linux`, tag `linux4microchip-2021.10` (Linux 5.10.80) | tarball, via `configs/ronetix_sama5d3x_cm_defconfig`'s `github()` call |
 | U-Boot | `https://github.com/linux4sam/u-boot-at91.git` | commit `ffe4012789d5742fdd96c0e238138b1e83e4f460` (same as pm9g45; was the floating branch `u-boot-2024.07-mchp`, re-verify on hardware) |
-| AT91Bootstrap3 | `https://github.com/ronetix/at91bootstrap.git` | commit `59ffeeb9e6a2c9952d5a79db5f94e8fd521656b9` (branch `at91bootstrap-3.10.4_rnx`), defconfig `sama5d3x_cm_nf_uboot` (`contrib/board/ronetix/sama5d3x_cm/`) |
+| AT91Bootstrap3 | `https://github.com/ronetix/at91bootstrap.git` | commit `e4aa5e99d57aad895a5076f8e82b7492de7ac9e2` (branch `at91bootstrap-3.10.4_rnx`), defconfig `sama5d3x_cm_nf_uboot` (`contrib/board/ronetix/sama5d3x_cm/`) |
 
 - **NAND ECC DT binding**: at kernel 5.10.80, `sama5d3xcm.dtsi` uses
   the generic NAND ECC bindings (`nand-ecc-strength` /
@@ -400,7 +400,7 @@ functional checks, confirmed working end-to-end on real hardware.**
 |---|---|---|
 | Kernel | `https://github.com/linux4microchip/linux.git` | commit `c5ee3b5209256990ae272d97b69103e3289f2190` (same repo/branch as pm9g45; verified built+booted on real AT91SAM9X35 hardware) |
 | U-Boot | `https://github.com/linux4sam/u-boot-at91.git` | commit `ffe4012789d5742fdd96c0e238138b1e83e4f460` (`u-boot-2024.07-mchp` branch tip, same commit as pm9g45; verified built+booted on real sam9x5-cm hardware) |
-| AT91Bootstrap3 | `https://github.com/ronetix/at91bootstrap.git` | commit `59ffeeb9e6a2c9952d5a79db5f94e8fd521656b9` (branch `at91bootstrap-3.10.4_rnx`), defconfig `sam9x5_cm_nf_uboot` (`contrib/board/ronetix/sam9x5_cm/`) |
+| AT91Bootstrap3 | `https://github.com/ronetix/at91bootstrap.git` | commit `e4aa5e99d57aad895a5076f8e82b7492de7ac9e2` (branch `at91bootstrap-3.10.4_rnx`), defconfig `sam9x5_cm_nf_uboot` (`contrib/board/ronetix/sam9x5_cm/`) |
 
 Derived from the wiki
 (`https://wiki.ronetix.at/index.php?title=SAM9X5-CM`) plus a real,
