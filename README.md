@@ -1,98 +1,63 @@
 # RONETIX – Buildroot External Tree
 
-**Board support, custom configurations, and production test tools for Ronetix AT91-based System-on-Modules.**
+**Board support, custom configurations, and production test tools for Ronetix System-on-Modules.**
 
-This repository provides a `BR2_EXTERNAL` tree for integrating Ronetix hardware support into the official [Microchip Buildroot distribution](https://github.com/linux4microchip/buildroot-mchp).
+This repository provides a `BR2_EXTERNAL` tree for vanilla [Buildroot](https://buildroot.org).
+All boards build on the same Buildroot release.
 
-It currently supports three Ronetix AT91-family SoMs, using the stock `linux4microchip/buildroot-mchp` tree as its foundation.
+| Board | Description | Processor | Defconfig |
+|:---|:---|:---|:---|
+| **PM9G45** | Ronetix PM9G45 System-on-Module | Microchip AT91SAM9G45 | `ronetix_pm9g45_defconfig` |
+| **SAM9X5-CM** | Ronetix SAM9X5-CM System-on-Module | Microchip AT91SAM9X5 (G15/G25/G35/X25/X35) | `ronetix_sam9x5_cm_defconfig` |
+| **SAMA5D3X-CM** | Ronetix SAMA5D3X-CM System-on-Module | Microchip SAMA5D3 | `ronetix_sama5d3x_cm_defconfig` |
+| **RNX-iMX93-SMARC** | Ronetix i.MX 93 SMARC System-on-Module | NXP i.MX 93 | `ronetix_imx93_smarc_defconfig` |
 
-| Board | Description | Processor Family |
-|:---|:---|:---|
-| **PM9G45** | Ronetix PM9G45 System-on-Module | AT91SAM9G45 |
-| **SAMA5D3X-CM** | Ronetix SAMA5D3X-CM System-on-Module | SAMA5D3 |
-| **SAM9X5-CM** | Ronetix SAM9X5-CM System-on-Module | AT91SAM9X5 (G15/G25/G35/X25/X35) |
+Production test images (`modtest`): `ronetix_pm9g45_test_defconfig`,
+`ronetix_sama5d3x_cm_test_defconfig`, `ronetix_sama5d3x_cm_nophy_test_defconfig`.
 
 ### Compatibility
 
 | Component | Version |
 |:---|:---|
-| Microchip Buildroot | `linux4microchip-2026.04` |
-| Buildroot | `2025.02.11` |
+| Buildroot | `2026.11` |
 
----
+> **Microchip Buildroot:** the previous version of this tree, for the
+> three Microchip boards on `linux4microchip/buildroot-mchp`
+> (linux4microchip-2026.04, Buildroot 2025.02.11), is kept on the branch
+> [`buildroot-mchp-2026.04`](https://github.com/ronetix/br2-external-ronetix/tree/buildroot-mchp-2026.04).
 
-## ✨ Features
-
-- **Three supported Ronetix SoMs** – dedicated Buildroot configurations for each platform.
-- **Upstream-based kernel support** – minimal, targeted patches on top of Microchip's Linux kernel.
-- **Upstream-based U-Boot support** – small, maintainable patches instead of a separate bootloader fork.
-- **Ronetix AT91Bootstrap** – direct integration of the Ronetix fork containing platform-specific low-level initialization.
-- **Production test images** – optional `modtest` package for automated hardware functional testing.
-- **Global Buildroot patches** – isolated fixes for packages provided by the stock Microchip distribution.
+> **Renamed defconfigs:** earlier versions of this tree were based on
+> `linux4microchip/buildroot-mchp` and used names without the `ronetix_`
+> prefix (e.g. `sama5d3x_cm_defconfig`). The new names match the Buildroot
+> mainline naming scheme.
 
 ---
 
 ## 📁 Repository Structure
 
+The layout follows Buildroot mainline, so a board can be submitted upstream
+by copying its `board/ronetix/<board>/` directory and defconfig.
+
 ```text
 br2-external-ronetix/
-├── build.sh
-│
-├── external.desc
-├── Config.in
-├── external.mk
-│
+├── build.sh                    convenience wrapper, not needed by Buildroot
+├── external.desc / external.mk / Config.in
 ├── configs/
-│   ├── pm9g45_defconfig
-│   ├── pm9g45_test_defconfig
-│   ├── sama5d3x_cm_defconfig
-│   ├── sama5d3x_cm_test_defconfig
-│   └── sam9x5_cm_defconfig
-│
-├── board/
-│   └── ronetix/
-│       ├── README.md
-│       │
-│       ├── common/
-│       │   └── patches/linux/
-│       │
-│       ├── pm9g45/
-│       │   └── patches/
-│       │       ├── linux/
-│       │       └── uboot/
-│       │
-│       ├── sama5d3x-cm/
-│       │   ├── patches/
-│       │   │   ├── linux/
-│       │   │   └── uboot/
-│       │   └── dts/
-│       │       └── sama5d35ek-modtest.dts
-│       │
-│       └── sam9x5-cm/
-│           └── patches/uboot/
-│
-├── global-patches/
-│   └── dtc/
-│       └── *.patch
-│
+│   └── ronetix_<board>[_test]_defconfig
+├── board/ronetix/
+│   ├── README.md               technical notes per board
+│   └── <board>/
+│       ├── readme.txt          build and flashing instructions
+│       ├── patches/<package>/  patches and .hash files (BR2_GLOBAL_PATCH_DIR)
+│       └── ...                 genimage.cfg, kernel fragments, test DTS, overlay
 └── package/
-    └── modtest/
-        ├── Config.in
-        ├── modtest.mk
-        └── files/
+    ├── modtest/                production test tool (Microchip boards)
+    └── ronetix-firmware-bcm43752/  WiFi/BT firmware (RNX-iMX93-SMARC)
 ```
 
-### Directory Overview
-
-| Directory | Purpose |
-|:---|:---|
-| `configs/` | Buildroot defconfig files for production and test images |
-| `board/ronetix/` | Board-specific configurations, patches, and device trees |
-| `board/ronetix/common/` | Linux kernel patches shared between multiple boards |
-| `global-patches/` | Fixes for packages included in the stock Microchip Buildroot distribution |
-| `package/modtest/` | Ronetix production hardware test application |
-
-For additional technical information, patch provenance, and outstanding issues, see **[`board/ronetix/README.md`](board/ronetix/README.md)**.
+Every defconfig enables `BR2_DOWNLOAD_FORCE_CHECK_HASHES`: all kernel,
+U-Boot, AT91Bootstrap3 and ATF sources are pinned tarballs with a hash in
+`board/ronetix/<board>/patches/<package>/<package>.hash`.
 
 ---
 
@@ -100,163 +65,37 @@ For additional technical information, patch provenance, and outstanding issues, 
 
 ### 1. Clone the repositories
 
-Start with the tested Microchip Buildroot release:
-
 ```bash
-git clone -b linux4microchip-2026.04 \
-    https://github.com/linux4microchip/buildroot-mchp.git
-
+mkdir ronetix && cd ronetix
+git clone -b 2026.11 https://gitlab.com/buildroot.org/buildroot.git buildroot-2026.11
 git clone https://github.com/ronetix/br2-external-ronetix.git
 ```
 
-Expected directory layout:
-
-```text
-workspace/
-├── buildroot-mchp/
-└── br2-external-ronetix/
-```
-
-### 2. Build a production image
-
-Select the desired board configuration, create an output directory, and start the build.
-
-**PM9G45**
+### 2. Build an image
 
 ```bash
-cd buildroot-mchp
-
-make BR2_EXTERNAL=../br2-external-ronetix \
-    pm9g45_defconfig O=../output-pm9g45
-
-make O=../output-pm9g45
+cd buildroot-2026.11
+make BR2_EXTERNAL=../br2-external-ronetix O=../output-sama5d3x_cm \
+    ronetix_sama5d3x_cm_defconfig
+make O=../output-sama5d3x_cm
 ```
 
-**SAMA5D3X-CM**
+The images are in `output-<board>/images/`. See
+`board/ronetix/<board>/readme.txt` for what each file is and how to flash it.
+
+### 3. Build using `build.sh`
 
 ```bash
-make BR2_EXTERNAL=../br2-external-ronetix \
-    sama5d3x_cm_defconfig O=../output-sama5d3x-cm
-
-make O=../output-sama5d3x-cm
+./br2-external-ronetix/build.sh --help
+./br2-external-ronetix/build.sh ronetix_sama5d3x_cm_defconfig
+./br2-external-ronetix/build.sh ronetix_sama5d3x_cm_defconfig linux-rebuild
 ```
 
-**SAM9X5-CM**
-
-```bash
-make BR2_EXTERNAL=../br2-external-ronetix \
-    sam9x5_cm_defconfig O=../output-sam9x5-cm
-
-make O=../output-sam9x5-cm
-```
-
-### 3. Build production test images
-
-Two configurations include the Ronetix `modtest` package, which provides hardware functional tests and automatic execution at boot.
-
-**PM9G45 – Production Test Image**
-
-```bash
-make BR2_EXTERNAL=../br2-external-ronetix \
-    pm9g45_test_defconfig O=../output-pm9g45-test
-
-make O=../output-pm9g45-test
-```
-
-**SAMA5D3X-CM – Production Test Image**
-
-```bash
-make BR2_EXTERNAL=../br2-external-ronetix \
-    sama5d3x_cm_test_defconfig O=../output-sama5d3x-cm-test
-
-make O=../output-sama5d3x-cm-test
-```
-
-The SAMA5D3X-CM test image additionally uses a dedicated test-only device tree.
-
-> **Note:** The `modtest` application is automatically started during boot. See the [modtest documentation](board/ronetix/README.md#modtest) for details.
-
-
-### 4. Build using `build.sh`
-
-The external tree includes a helper script that simplifies the build commands.
-It automatically locates the Buildroot source tree, selects the output directory
-based on the defconfig name, and initializes the configuration on the first run.
-
-The script expects the following directory layout:
-
-```text
-workspace/
-├── buildroot-mchp/             # Microchip Buildroot source tree
-├── br2-external-ronetix/       # This repository
-│   ├── build.sh
-│   ├── Config.in
-│   ├── external.desc
-│   ├── external.mk
-│   ├── configs/
-│   └── board/
-└── output-*/                   # Generated build output directories
-```
-
-Show usage and the list of all available defconfigs:
-
-```bash
-./build.sh --help
-```
-
-Run the default configuration (`sama5d3x_cm_test_defconfig`):
-
-```bash
-./build.sh
-```
-
-Or specify another defconfig:
-
-```bash
-./build.sh pm9g45_defconfig
-./build.sh sama5d3x_cm_defconfig
-./build.sh sam9x5_cm_defconfig
-```
-
-The output directory is generated automatically by removing the `_defconfig`
-suffix and prefixing the remaining name with `output-`. For example:
-
-| Defconfig | Output directory |
-|:---|:---|
-| `pm9g45_defconfig` | `output-pm9g45` |
-| `sama5d3x_cm_defconfig` | `output-sama5d3x_cm` |
-| `sama5d3x_cm_test_defconfig` | `output-sama5d3x_cm_test` |
-| `sam9x5_cm_defconfig` | `output-sam9x5_cm` |
-
-You can also pass a Buildroot make target after the defconfig name:
-
-```bash
-# Build the complete image
-./build.sh sama5d3x_cm_test_defconfig
-
-# Rebuild the Linux kernel
-./build.sh sama5d3x_cm_test_defconfig linux-rebuild
-
-# Rebuild BusyBox
-./build.sh sama5d3x_cm_test_defconfig busybox-rebuild
-```
-
-If no defconfig argument is supplied, the script uses
-`sama5d3x_cm_test_defconfig` by default.
-
-**Configuration handling:** On the first run, the script applies the selected
-defconfig. On subsequent runs, it reuses the existing output directory's
-`.config` and does not overwrite local configuration changes. If you modify a
-defconfig and want to apply it again, explicitly run the corresponding
-defconfig target, for example:
-
-```bash
-make -C ../buildroot O=../output-sama5d3x_cm_test \
-    sama5d3x_cm_test_defconfig
-```
-
-The script can be invoked from any current working directory; its paths are
-resolved relative to the location of `build.sh`.
+The output goes to `output-<board>` next to this repository, with
+`<board>` being the defconfig name without `ronetix_` and `_defconfig`.
+`BUILDROOT_DIR` selects another Buildroot tree, and `BR2_FRAGMENT` merges a
+config fragment into a new output directory, e.g. to use a prebuilt
+external toolchain for faster local builds.
 
 ---
 
@@ -268,7 +107,7 @@ The repository deliberately uses different integration strategies for the Linux 
 
 The goal is to keep board-specific changes small, transparent, and easy to maintain across upstream releases.
 
-#### Linux Kernel
+#### Linux Kernel (Microchip boards)
 
 Based on the stock Microchip Linux kernel:
 
@@ -279,7 +118,7 @@ Only a small number of targeted patches are maintained, covering board-specific 
 - NAND ECC configuration.
 - Device tree partition layouts.
 
-#### U-Boot
+#### U-Boot (Microchip boards)
 
 Based on the stock AT91 U-Boot repository:
 
@@ -327,71 +166,35 @@ These changes are fundamental to the hardware platform and do not lend themselve
 
 ---
 
-## 🔧 Global Patches
-
-Buildroot provides the `BR2_GLOBAL_PATCH_DIR` mechanism to apply additional patches to packages included in the Buildroot distribution.
-
-Each Ronetix defconfig sets:
-
-```makefile
-BR2_GLOBAL_PATCH_DIR="$(BR2_EXTERNAL_RONETIX_PATH)/global-patches"
-```
-
-This mechanism is used for modifications to stock packages provided by `linux4microchip/buildroot-mchp` that cannot be committed directly to the upstream repository.
-
-Buildroot searches for patches in the following order:
-
-```text
-<global-patch-dir>/<package>/<package-version>/*.patch
-<global-patch-dir>/<package>/*.patch
-```
-
-These patches are applied after the package's own in-tree patches.
-
-The current repository includes a patch for `dtc` (Device Tree Compiler).
-
-See [`global-patches/`](global-patches/) and the [technical documentation](board/ronetix/README.md#global-patches) for details.
-
----
-
 ## 📦 Microchip External Packages (Optional)
 
-Microchip maintains its own companion external tree:
-
-`buildroot-external-microchip`
-
-This repository is **not required** for the standard Ronetix board configurations.
-
-It is only needed if you want additional Microchip packages, such as multimedia, cryptography, or wireless-kit components.
-
-Buildroot supports multiple external trees simultaneously:
+Microchip maintains its own companion external tree,
+`buildroot-external-microchip`. It is **not required** for the Ronetix
+board configurations; it is only needed for additional Microchip packages.
+Buildroot supports multiple external trees at the same time:
 
 ```bash
 make BR2_EXTERNAL=../buildroot-external-microchip:../br2-external-ronetix \
-    pm9g45_defconfig O=../output-pm9g45
+    ronetix_pm9g45_defconfig O=../output-pm9g45
 ```
 
-This allows Ronetix board support and Microchip's additional packages to coexist without merging their repositories.
+---
+
+## 🎯 Buildroot Mainline
+
+The production defconfigs are intended for submission to Buildroot
+mainline, one board per patch series. Not intended for mainline:
+the `*_test_defconfig` images, `modtest`, `build.sh`, and
+`ronetix-firmware-bcm43752` (proprietary firmware).
 
 ---
 
 ## 📚 Further Documentation
 
-The following document contains additional implementation details:
-
-**[`board/ronetix/README.md`](board/ronetix/README.md)**
-
-It covers:
-
-- Per-board hardware and software details.
-- Kernel and U-Boot patch descriptions.
-- Patch provenance and upstream references.
-- AT91Bootstrap integration.
-- Production test application (`modtest`).
-- Global patches.
-- Known limitations and outstanding items.
-
-> **Production readiness:** The technical documentation also identifies open items requiring confirmation by the Ronetix engineering team before the configurations can be considered production-ready.
+**[`board/ronetix/README.md`](board/ronetix/README.md)** covers per-board
+hardware and software details, patch descriptions and provenance,
+AT91Bootstrap integration, the production test application (`modtest`)
+and known limitations.
 
 ---
 

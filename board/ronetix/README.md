@@ -1,54 +1,24 @@
 # Board notes
 
-## Shared patches
+## Patches
 
-`common/patches/` holds patches used by more than one board, so they
-exist once instead of as identical (or near-identical) copies under
-each board's own `patches/` directory. Referenced from each board's
-defconfig via `BR2_LINUX_KERNEL_PATCH` /
-`BR2_TARGET_UBOOT_PATCH` alongside that board's own patches, in
-whatever order the underlying files need (Buildroot applies them in
-the order listed, and a patch to an unrelated file doesn't care about
-its position relative to the others).
+Each board keeps its patches in `<board>/patches/<package>/`, the
+directory set as `BR2_GLOBAL_PATCH_DIR` in that board's defconfig (the
+same layout as Buildroot mainline). Buildroot applies them in file-name
+order. The same directory holds the `<package>.hash` file for each pinned
+source tarball; `linux-headers/linux-headers.hash` is a symlink to
+`linux/linux.hash`, since the internal toolchain builds its kernel headers
+from the same kernel tarball.
 
-- `common/patches/linux/0001-scripts-unifdef-avoid-constexpr-keyword.patch`
-  — used by pm9g45, sama5d3x-cm, and sam9x5-cm. GCC 15 (Ubuntu
-  24.10+/25.x/26.x) makes `constexpr` a reserved C23 keyword, and
-  `scripts/unifdef.c` uses it as an ordinary identifier. Renames
-  `constexpr` → `constexpression`, matching the real upstream kernel
-  fix. Applies cleanly to all three kernel trees (spanning kernel
-  5.10.80 and 6.6.64) since all three carry an unmodified, identical
-  `scripts/unifdef.c`.
-
-## Global patches
-
-`../../global-patches/` (i.e. `br2-external-ronetix/global-patches/`,
-sibling to `board/`) holds patches for **stock packages that ship with
-the upstream `linux4microchip/buildroot-mchp` tree itself** —
-`package/<pkgname>/` in the main Buildroot checkout — as opposed to the
-custom-fetched kernel/U-Boot/AT91Bootstrap3 sources or `common/`/
-per-board patches above, which are all Ronetix-specific and live
-entirely inside this external tree. `BR2_GLOBAL_PATCH_DIR` is
-Buildroot's built-in mechanism for patching any package by name from
-an external location, without touching the package's own directory in
-the main tree. Each board's defconfig sets
-`BR2_GLOBAL_PATCH_DIR="$(BR2_EXTERNAL_RONETIX_PATH)/global-patches"`.
-
-- `global-patches/dtc/0002-fix-discarded-const-qualifiers.patch` — dtc
-  1.7.2 (the version pinned by `linux4microchip/buildroot-mchp` at
-  `linux4microchip-2026.04`) fails to build under glibc 2.43+ (Ubuntu
-  25.10+): newer glibc's type-generic `memchr()`/`strrchr()` overloads
-  return a `const`-qualified pointer for a `const` input, and dtc
-  builds with `-Werror`, so two pre-existing constness mismatches in
-  `libfdt/fdt_overlay.c` and `fdtput.c` become hard build failures.
-  Backports the fix already applied upstream in dtc v1.8.0
-  (`github.com/dgibson/dtc`, issue #180), adapted to the 1.7.2 tree
-  pinned here. `package/dtc/` already carries an unrelated `0001`
-  patch (`fix include guards for older kernel/u-boot`, a real upstream
-  Buildroot commit) — this `0002` doesn't touch that file's numbering
-  since it lives in a different directory (`global-patches/dtc/`, not
-  `package/dtc/`) and Buildroot looks both up independently for the
-  same package name.
+- `scripts-unifdef-avoid-constexpr-keyword.patch` is carried by all three
+  Microchip boards (`pm9g45` 0004, `sama5d3x-cm` 0003, `sam9x5-cm` 0001).
+  GCC 15 makes `constexpr` a reserved C23 keyword, and `scripts/unifdef.c`
+  uses it as an ordinary identifier. Renames `constexpr` →
+  `constexpression`, matching the real upstream kernel fix. It applies
+  cleanly to both kernel trees (5.10.80 and 6.6.64).
+- The former `global-patches/dtc/0002-fix-discarded-const-qualifiers.patch`
+  is gone: Buildroot 2026.11 ships the same fix as
+  `package/dtc/0002-fix-discarded-const-qualifiers.patch`.
 
 ## modtest
 
@@ -215,18 +185,18 @@ pm9g45-specific notes:
 
 sama5d3x-cm-specific notes:
 
-- **This map is for `sama5d3x_cm_test_defconfig` only, not
-  `sama5d3x_cm_defconfig`**: it assumes the test-only device tree
+- **This map is for `ronetix_sama5d3x_cm_test_defconfig` only, not
+  `ronetix_sama5d3x_cm_defconfig`**: it assumes the test-only device tree
   (`board/ronetix/sama5d3x-cm/dts/sama5d35ek-modtest.dts`) is what's
   booted. That dts disables several peripherals this carrier doesn't
   populate or doesn't need for the test image (`i2c1`, `macb1`,
   `mmc0`/`mmc1`, `can0`, `usart1`, `adc0`), specifically so their pins
   are free for this loopback test — see the dts file's own comments
-  for the reasoning behind each one. `sama5d3x_cm_defconfig` itself
+  for the reasoning behind each one. `ronetix_sama5d3x_cm_defconfig` itself
   still boots stock `sama5d35ek.dts` unmodified and carries no
   modtest/test-dts settings at all; production and test are two fully
-  separate images built from `configs/sama5d3x_cm_test_defconfig` and
-  `configs/sama5d3x_cm_defconfig` respectively.
+  separate images built from `configs/ronetix_sama5d3x_cm_test_defconfig` and
+  `configs/ronetix_sama5d3x_cm_defconfig` respectively.
 - **`chip=`/`offset=` mapping**: `PA`→`gpiochip0` ... `PE`→`gpiochip4`,
   offset = the number after the port letter (e.g. `PE24` = `gpiochip4`
   offset 24). Confirmed against a real `gpioinfo` dump on hardware.
@@ -267,16 +237,12 @@ reflashing after changing a single package.
 |---|---|---|
 | Kernel | `https://github.com/linux4microchip/linux.git` | commit `c5ee3b5209256990ae272d97b69103e3289f2190` (tip of `linux-6.6-mchp` as of 2026-09-14) |
 | U-Boot | `https://github.com/linux4sam/u-boot-at91.git` | commit `ffe4012789d5742fdd96c0e238138b1e83e4f460` (tip of `u-boot-2024.07-mchp` as of 2026-09-14) |
-| AT91Bootstrap3 | `https://github.com/ronetix/at91bootstrap.git` | branch `at91bootstrap-3.10.4_rnx`, defconfig `pm9g45_nf_uboot` (`contrib/board/ronetix/pm9g45/`) |
+| AT91Bootstrap3 | `https://github.com/ronetix/at91bootstrap.git` | commit `59ffeeb9e6a2c9952d5a79db5f94e8fd521656b9` (branch `at91bootstrap-3.10.4_rnx`), defconfig `pm9g45_nf_uboot` (`contrib/board/ronetix/pm9g45/`) |
 
-Kernel and U-Boot are pinned to specific commits (not floating branch
-names) in `configs/pm9g45_defconfig`'s
-`BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION` /
-`BR2_TARGET_UBOOT_CUSTOM_REPO_VERSION` — Buildroot's git downloader
-accepts a raw commit hash there exactly like a branch or tag name. To
-move forward later: check out the branch, pick a new commit, verify a
-build, then update the pinned hash deliberately — don't just drop back
-to the bare branch name. AT91Bootstrap3 stays on the branch name.
+Kernel, U-Boot and AT91Bootstrap3 are downloaded as GitHub tarballs of a
+fixed commit (`$(call github,...)` in the defconfig), checked against the
+`.hash` files in `patches/`. To move forward: pick a new commit, update
+the defconfig and the `.hash` file, verify a build, then test on hardware.
 
 Patches (4, all verified to apply cleanly against the pinned base):
 
@@ -287,8 +253,8 @@ Patches (4, all verified to apply cleanly against the pinned base):
 - `patches/uboot/0001-configs-pm9g45_defconfig-modify-to-boot-Linux-kernel.patch`
   — changes `CONFIG_BOOTARGS`/`CONFIG_BOOTCOMMAND` in
   `configs/pm9g45_defconfig` to boot a UBIFS rootfs instead of JFFS2.
-- `../common/patches/linux/0001-scripts-unifdef-avoid-constexpr-keyword.patch`
-  (shared with sama5d3x-cm and sam9x5-cm — see "Shared patches" above).
+- `patches/linux/0004-scripts-unifdef-avoid-constexpr-keyword.patch`
+  (see "Patches" above).
 - `patches/linux/0002-dts-microchip-pm9g45.dts-fix-led0-gpio-add-usb-vbus.patch`
   — two fixes to `pm9g45.dts`, derived from the PM9G45/BB9G45
   schematics (`pm9g45_Variant_Industrial_Schematic.PDF` for the SoM,
@@ -335,7 +301,7 @@ Patches (4, all verified to apply cleanly against the pinned base):
   hardware: enumerates as `01-xxxxxxxxxxxx` under
   `/sys/bus/w1/devices/`.
 
-`configs/pm9g45_test_defconfig` builds **two** test-only dtbs from two
+`configs/ronetix_pm9g45_test_defconfig` builds **two** test-only dtbs from two
 dts sources, `board/ronetix/pm9g45/dts/pm9g45-modtest.dts` and
 `pm9g45-modtest-w1.dts` (see "modtest" above for why two — in short,
 `-w1` adds the `onewire` node to also exercise the SoM's onboard
@@ -345,9 +311,9 @@ auto-adapts to whichever is flashed). Both dtbs land in `images/`
 `.dtb` per `.dts` — a stock Buildroot mechanism, not something specific
 to this tree); flash `-w1` for the onewire check, or the other to skip
 it.
-`pm9g45_test_defconfig` also autostarts modtest at boot and brings up
+`ronetix_pm9g45_test_defconfig` also autostarts modtest at boot and brings up
 eth0 via DHCP automatically — otherwise identical to
-`pm9g45_defconfig`. Each test dts's own header comment explains why it
+`ronetix_pm9g45_defconfig`. Each test dts's own header comment explains why it
 exists and how it relates to this board's dts-modifying patches above
 (both replicated into `pm9g45-modtest.dts` by hand, all three into
 `pm9g45-modtest-w1.dts`, since they're built standalone and never go
@@ -364,9 +330,9 @@ that check does).
 
 | Component | Source | Version pinned |
 |---|---|---|
-| Kernel | `linux4microchip/linux`, tag `linux4microchip-2021.10` (Linux 5.10.80) | tarball, via `configs/sama5d3x_cm_defconfig`'s `github()` call |
-| U-Boot | `https://github.com/linux4sam/u-boot-at91.git` | branch `u-boot-2024.07-mchp` |
-| AT91Bootstrap3 | `https://github.com/ronetix/at91bootstrap.git` | branch `at91bootstrap-3.10.4_rnx`, defconfig `sama5d3x_cm_nf_uboot` (`contrib/board/ronetix/sama5d3x_cm/`) |
+| Kernel | `linux4microchip/linux`, tag `linux4microchip-2021.10` (Linux 5.10.80) | tarball, via `configs/ronetix_sama5d3x_cm_defconfig`'s `github()` call |
+| U-Boot | `https://github.com/linux4sam/u-boot-at91.git` | commit `ffe4012789d5742fdd96c0e238138b1e83e4f460` (same as pm9g45; was the floating branch `u-boot-2024.07-mchp`, re-verify on hardware) |
+| AT91Bootstrap3 | `https://github.com/ronetix/at91bootstrap.git` | commit `59ffeeb9e6a2c9952d5a79db5f94e8fd521656b9` (branch `at91bootstrap-3.10.4_rnx`), defconfig `sama5d3x_cm_nf_uboot` (`contrib/board/ronetix/sama5d3x_cm/`) |
 
 - **NAND ECC DT binding**: at kernel 5.10.80, `sama5d3xcm.dtsi` uses
   the generic NAND ECC bindings (`nand-ecc-strength` /
@@ -387,8 +353,8 @@ Patches (3 kernel + 4 U-Boot):
 
 - `patches/linux/0001-sama5d3xcm.dtsi-change-NAND-ECC-strength-from-4-to-8.patch`
   — see above.
-- `../common/patches/linux/0001-scripts-unifdef-avoid-constexpr-keyword.patch`
-  (shared — see "Shared patches" above).
+- `patches/linux/0003-scripts-unifdef-avoid-constexpr-keyword.patch`
+  (see "Patches" above).
 - `patches/uboot/0001-configs-sama5d3xek_nandflash_defconfig-change-NAND-E.patch`
   — `CONFIG_PMECC_CAP=4` → `=8`, the U-Boot-side counterpart to the
   kernel dtsi change.
@@ -423,15 +389,9 @@ Patches (3 kernel + 4 U-Boot):
   that actually matters here. Confirmed on real hardware: `tftp` at
   the U-Boot prompt completes cleanly at `1000Mbps full-duplex`.
 
-  Also worth knowing: this package's `output/build/` directory is
-  named `uboot-u-boot-2024.07-mchp`, not `uboot-2024.07-mchp` —
-  Buildroot's custom-git naming is `<pkgname>-<CUSTOM_REPO_VERSION>`,
-  and the version string itself starts with `u-boot-`, doubling the
-  prefix.
-
 **Status: NAND boot, rootfs mount, Linux-side Ethernet, and U-Boot-side
 Ethernet all confirmed working on real sama5d3x-cm hardware. modtest's
-`sama5d3x_cm_test_defconfig` image, with its GPIO loopback test and
+`ronetix_sama5d3x_cm_test_defconfig` image, with its GPIO loopback test and
 functional checks, confirmed working end-to-end on real hardware.**
 
 ## sam9x5-cm
@@ -440,7 +400,7 @@ functional checks, confirmed working end-to-end on real hardware.**
 |---|---|---|
 | Kernel | `https://github.com/linux4microchip/linux.git` | commit `c5ee3b5209256990ae272d97b69103e3289f2190` (same repo/branch as pm9g45; verified built+booted on real AT91SAM9X35 hardware) |
 | U-Boot | `https://github.com/linux4sam/u-boot-at91.git` | commit `ffe4012789d5742fdd96c0e238138b1e83e4f460` (`u-boot-2024.07-mchp` branch tip, same commit as pm9g45; verified built+booted on real sam9x5-cm hardware) |
-| AT91Bootstrap3 | `https://github.com/ronetix/at91bootstrap.git` | branch `at91bootstrap-3.10.4_rnx`, defconfig `sam9x5_cm_nf_uboot` (`contrib/board/ronetix/sam9x5_cm/`) |
+| AT91Bootstrap3 | `https://github.com/ronetix/at91bootstrap.git` | commit `59ffeeb9e6a2c9952d5a79db5f94e8fd521656b9` (branch `at91bootstrap-3.10.4_rnx`), defconfig `sam9x5_cm_nf_uboot` (`contrib/board/ronetix/sam9x5_cm/`) |
 
 Derived from the wiki
 (`https://wiki.ronetix.at/index.php?title=SAM9X5-CM`) plus a real,
@@ -477,19 +437,34 @@ values were carried over verbatim.
       address unless `ethaddr` is already set in the U-Boot
       environment.
 - Kernel patch:
-  - `../common/patches/linux/0001-scripts-unifdef-avoid-constexpr-keyword.patch`
-    (shared — see "Shared patches" above) — needed because this board
+  - `patches/linux/0001-scripts-unifdef-avoid-constexpr-keyword.patch`
+    (see "Patches" above) — needed because this board
     shares pm9g45's kernel repo/branch (`linux4microchip/linux`,
     `linux-6.6-mchp`).
-- **`BR2_TARGET_UBOOT_CUSTOM_REPO_VERSION` and
-  `BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION` here are floating branch
-  names, not pinned commits** (unlike pm9g45/sama5d3x-cm's U-Boot/
-  kernel pins). When patching either of this board's U-Boot or kernel
-  again, diff against the actual extracted build-directory source
-  (`output-*/build/uboot-u-boot-2024.07-mchp/` or
-  `output-*/build/linux-<version>/`), not a freshly-cloned copy of the
-  branch — Buildroot's download cache is a snapshot from whenever it
-  was first fetched, which can be older than the branch's current tip.
-  Force a clean re-patch (`uboot-dirclean` / `linux-dirclean`) after
-  editing the patch queue rather than relying on Buildroot to notice a
-  defconfig change on its own.
+
+## imx93-smarc
+
+| Component | Source | Version pinned |
+|---|---|---|
+| Kernel | `https://github.com/ronetix/linux` | commit `bb271112799eb485bf98663a9e9ad83038dc7182` (Ronetix 6.18 kernel, branch `ronetix/6.18-1.0.x-imx`) |
+| U-Boot | `https://github.com/ronetix/u-boot` | commit `9480058f5fc0421e0de2103bcf09feb76f8b44e6`, defconfig `imx93-rnx_smarc_2gb` |
+| ATF | `https://github.com/nxp-imx/imx-atf` | tag `lf-6.18.54-2.2.0` |
+
+- Toolchain: built by Buildroot (glibc, kernel headers 6.18).
+- No kernel patches: the fixes are in the Ronetix kernel branch
+  `ronetix/6.18-1.0.x-imx`. Its device tree serves both SoM variants
+  (with and without WiFi): it has no PMIC interrupt, since that goes
+  through the PCAL6416 GPIO expander, which the variant without WiFi
+  does not have. On that variant the kernel still reports the missing
+  expander (`pca953x 1-0020 ... error -5`) and the WiFi power sequence
+  waiting for it, which is harmless.
+- `sdcard.img` (genimage): `flash.bin` at 32 KiB, GPT partition `root` at
+  8 MiB; the kernel finds the root filesystem by `PARTLABEL=root`
+  (`rootfs-overlay/boot/extlinux/extlinux.conf`). The U-Boot environment
+  is at 7 MiB.
+- `S03growfs` / `ronetix-growfs` grow the root partition and filesystem
+  to the size of the eMMC at first boot.
+- `ronetix-firmware-bcm43752` installs the BCM43752 WiFi/BT firmware from
+  `github.com/ronetix/linux-firmware` (proprietary, not redistributable).
+- For Buildroot mainline, the kernel and U-Boot will move to the mainline
+  trees once the RNX-iMX93-SMARC support is merged there.
