@@ -18,10 +18,10 @@ Signed-off-by: Ilko Iliev <iliev@ronetix.at>
  arch/arm/boot/dts/sama5d3xcm.dtsi | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 
-diff --git a/arch/arm/boot/dts/sama5d3xcm.dtsi b/arch/arm/boot/dts/sama5d3xcm.dtsi
+diff --git a/arch/arm/boot/dts/microchip/sama5d3xcm.dtsi b/arch/arm/boot/dts/microchip/sama5d3xcm.dtsi
 index 3843356..9709179 100644
---- a/arch/arm/boot/dts/sama5d3xcm.dtsi
-+++ b/arch/arm/boot/dts/sama5d3xcm.dtsi
+--- a/arch/arm/boot/dts/microchip/sama5d3xcm.dtsi
++++ b/arch/arm/boot/dts/microchip/sama5d3xcm.dtsi
 @@ -82,7 +82,7 @@ nand@3 {
  					reg = <0x3 0x0 0x2>;
  					atmel,rb = <0>;

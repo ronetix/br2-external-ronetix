@@ -34,10 +34,10 @@ Signed-off-by: Ilko Iliev <iliev@ronetix.at>
  arch/arm/boot/dts/sama5d3xmb_gmac.dtsi | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 
-diff --git a/arch/arm/boot/dts/sama5d3xmb_gmac.dtsi b/arch/arm/boot/dts/sama5d3xmb_gmac.dtsi
+diff --git a/arch/arm/boot/dts/microchip/sama5d3xmb_gmac.dtsi b/arch/arm/boot/dts/microchip/sama5d3xmb_gmac.dtsi
 index d750da3..36d2845 100644
---- a/arch/arm/boot/dts/sama5d3xmb_gmac.dtsi
-+++ b/arch/arm/boot/dts/sama5d3xmb_gmac.dtsi
+--- a/arch/arm/boot/dts/microchip/sama5d3xmb_gmac.dtsi
++++ b/arch/arm/boot/dts/microchip/sama5d3xmb_gmac.dtsi
 @@ -10,7 +10,7 @@ / {
  	ahb {
  		apb {

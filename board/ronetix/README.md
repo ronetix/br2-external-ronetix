@@ -15,7 +15,7 @@ from the same kernel tarball.
   GCC 15 makes `constexpr` a reserved C23 keyword, and `scripts/unifdef.c`
   uses it as an ordinary identifier. Renames `constexpr` →
   `constexpression`, matching the real upstream kernel fix. It applies
-  cleanly to both kernel trees (5.10.80 and 6.6.64).
+  cleanly to the 6.6.64 kernel used by all three boards.
 - The former `global-patches/dtc/0002-fix-discarded-const-qualifiers.patch`
   is gone: Buildroot 2026.11 ships the same fix as
   `package/dtc/0002-fix-discarded-const-qualifiers.patch`.
@@ -330,11 +330,11 @@ that check does).
 
 | Component | Source | Version pinned |
 |---|---|---|
-| Kernel | `linux4microchip/linux`, tag `linux4microchip-2021.10` (Linux 5.10.80) | tarball, via `configs/ronetix_sama5d3x_cm_defconfig`'s `github()` call |
+| Kernel | `https://github.com/linux4microchip/linux.git` | commit `c5ee3b5209256990ae272d97b69103e3289f2190` (`linux-6.6-mchp`, 6.6.64, same as pm9g45 and sam9x5-cm; until 2026-12 this board used tag `linux4microchip-2021.10`, Linux 5.10.80; re-verify on hardware) |
 | U-Boot | `https://github.com/linux4sam/u-boot-at91.git` | commit `ffe4012789d5742fdd96c0e238138b1e83e4f460` (same as pm9g45; was the floating branch `u-boot-2024.07-mchp`, re-verify on hardware) |
 | AT91Bootstrap3 | `https://github.com/ronetix/at91bootstrap.git` | commit `e4aa5e99d57aad895a5076f8e82b7492de7ac9e2` (branch `at91bootstrap-3.10.4_rnx`), defconfig `sama5d3x_cm_nf_uboot` (`contrib/board/ronetix/sama5d3x_cm/`) |
 
-- **NAND ECC DT binding**: at kernel 5.10.80, `sama5d3xcm.dtsi` uses
+- **NAND ECC DT binding**: `sama5d3xcm.dtsi` (in `arch/arm/boot/dts/microchip/` since 6.x) uses
   the generic NAND ECC bindings (`nand-ecc-strength` /
   `nand-ecc-step-size`), not the older Atmel-specific
   `atmel,pmecc-cap` properties. `patches/linux/0001-...patch` sets

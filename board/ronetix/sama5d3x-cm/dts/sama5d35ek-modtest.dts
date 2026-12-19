@@ -23,10 +23,10 @@
  * for the modtest production-test image.
  */
 /dts-v1/;
-#include "sama5d35.dtsi"
-#include "sama5d3xmb.dtsi"
-#include "sama5d3xmb_emac.dtsi"
-#include "sama5d3xmb_gmac.dtsi"
+#include "microchip/sama5d35.dtsi"
+#include "microchip/sama5d3xmb.dtsi"
+#include "microchip/sama5d3xmb_emac.dtsi"
+#include "microchip/sama5d3xmb_gmac.dtsi"
 #include <dt-bindings/pinctrl/at91.h>
 
 /*
