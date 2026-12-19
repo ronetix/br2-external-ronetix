@@ -9,7 +9,7 @@
 # - remove R91 (bottom side). enables testing of PB5
 # - remove R86 (top side), enables testing of PE31
 #
-# Use with pm9g45_test_defconfig, which boots a test-only dts
+# Use with ronetix_pm9g45_test_defconfig, which boots a test-only dts
 # (board/ronetix/pm9g45/dts/pm9g45-modtest.dts) -- see
 # board/ronetix/README.md.
 #

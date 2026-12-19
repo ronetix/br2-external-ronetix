@@ -4,7 +4,7 @@
  * production test device tree.
  *
  * This board has no Ronetix-specific dts upstream, so the production
- * kernel (sama5d3x_cm_defconfig) builds and boots the stock upstream
+ * kernel (ronetix_sama5d3x_cm_defconfig) builds and boots the stock upstream
  * sama5d35ek.dts, which assumes the full Atmel SAMA5D35-EK eval-kit
  * hardware exists. That's fine for production, but it leaves several
  * pins multiplexed to peripherals this carrier doesn't have, held by
@@ -17,9 +17,9 @@
  * deliberately does not replicate stock sama5d35ek.dts's own board
  * body, so its eval-kit-only nodes never exist here at all.
  *
- * NOT used by the production sama5d3x_cm_defconfig -- that one still
+ * NOT used by the production ronetix_sama5d3x_cm_defconfig -- that one still
  * boots stock sama5d35ek.dts unmodified. This file is only pulled in
- * by sama5d3x_cm_test_defconfig via BR2_LINUX_KERNEL_CUSTOM_DTS_PATH,
+ * by ronetix_sama5d3x_cm_test_defconfig via BR2_LINUX_KERNEL_CUSTOM_DTS_PATH,
  * for the modtest production-test image.
  */
 /dts-v1/;

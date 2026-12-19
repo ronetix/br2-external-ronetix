@@ -43,9 +43,9 @@
  * pull-down. pm9g45.pairs marks every row 'extbias=up' to match this
  * hog.
  *
- * NOT used by the production pm9g45_defconfig -- that one still boots
+ * NOT used by the production ronetix_pm9g45_defconfig -- that one still boots
  * the in-tree, patched pm9g45.dts unmodified. This file is only pulled
- * in by pm9g45_test_defconfig via BR2_LINUX_KERNEL_CUSTOM_DTS_PATH, for
+ * in by ronetix_pm9g45_test_defconfig via BR2_LINUX_KERNEL_CUSTOM_DTS_PATH, for
  * the modtest production-test image.
  */
 /dts-v1/;

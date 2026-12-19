@@ -3,9 +3,9 @@
 # with a shorting jig that connects each header's pin1-pin2, pin3-pin4,
 # pin5-pin6, ... (i.e. each row of the 2xN header together).
 #
-# Use only with sama5d3x_cm_test_defconfig (which boots
+# Use only with ronetix_sama5d3x_cm_test_defconfig (which boots
 # board/ronetix/sama5d3x-cm/dts/sama5d35ek-modtest.dts), not
-# sama5d3x_cm_defconfig.
+# ronetix_sama5d3x_cm_defconfig.
 #
 # Format:
 #   LABEL_A       chip        offset   LABEL_B       chip        offset   [flags]
