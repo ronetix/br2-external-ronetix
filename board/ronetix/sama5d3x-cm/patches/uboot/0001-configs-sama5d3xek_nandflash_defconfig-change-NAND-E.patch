@@ -1,9 +1,13 @@
 From 10a902b45ee76b543db72a5b26096ef82a0e2511 Mon Sep 17 00:00:00 2001
 From: Ilko Iliev <iliev@ronetix.at>
 Date: Fri, 21 Feb 2025 10:21:12 +0100
-Subject: [PATCH 2/3] configs/sama5d3xek_nandflash_defconfig - change NAND ECC
+Subject: [PATCH] configs/sama5d3xek_nandflash_defconfig - change NAND ECC
  from 4-bit to 8-bit
 
+The NAND on the SAMA5D3X-CM needs 8-bit PMECC correction.
+
+Upstream: N/A, Ronetix board specific
+Signed-off-by: Ilko Iliev <iliev@ronetix.at>
 ---
  configs/sama5d3xek_nandflash_defconfig | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)

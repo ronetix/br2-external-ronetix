@@ -29,6 +29,7 @@ This matches a board with no external PCB-level clock-delay
 compensation, which is the case here (RC-only reset, no other special
 Ethernet provisioning mentioned).
 
+Upstream: not submitted yet
 Signed-off-by: Ilko Iliev <iliev@ronetix.at>
 ---
  arch/arm/boot/dts/sama5d3xmb_gmac.dtsi | 2 +-

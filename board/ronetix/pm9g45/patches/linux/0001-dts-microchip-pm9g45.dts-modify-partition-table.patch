@@ -1,3 +1,11 @@
+dts: microchip: pm9g45.dts: modify the partition table
+
+Replace the barebox NAND layout with the U-Boot one: at91bootstrap,
+U-Boot, two U-Boot environments, device tree, kernel and rootfs.
+
+Upstream: N/A, Ronetix specific flash layout
+Signed-off-by: Ilko Iliev <iliev@ronetix.at>
+
 diff --git a/arch/arm/boot/dts/microchip/pm9g45.dts b/arch/arm/boot/dts/microchip/pm9g45.dts
 index c349fd375..d46c742ab 100644
 --- a/arch/arm/boot/dts/microchip/pm9g45.dts

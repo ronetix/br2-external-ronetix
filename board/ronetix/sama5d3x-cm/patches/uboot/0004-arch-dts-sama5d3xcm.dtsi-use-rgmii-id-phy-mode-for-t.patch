@@ -30,6 +30,7 @@ lines (this board has no external PCB delay compensation, RC-only PHY
 reset). Confirmed on real hardware: tftp at the U-Boot prompt now
 completes cleanly at link up, 1000Mbps full-duplex.
 
+Upstream: not submitted yet
 Signed-off-by: Ilko Iliev <iliev@ronetix.at>
 ---
  arch/arm/dts/sama5d3xcm.dtsi | 2 +-

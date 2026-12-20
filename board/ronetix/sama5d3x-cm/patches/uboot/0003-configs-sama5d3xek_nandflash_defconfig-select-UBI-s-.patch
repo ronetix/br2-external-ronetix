@@ -26,6 +26,7 @@ mtd_name matching). Using 'ubi.mtd=rootfs' selects the partition by its
 mtdparts label instead of a numeric slot, so it is correct regardless of
 how many other MTD devices probe ahead of atmel_nand.
 
+Upstream: N/A, Ronetix board specific
 Signed-off-by: Ilko Iliev <iliev@ronetix.at>
 ---
  configs/sama5d3xek_nandflash_defconfig | 2 +-

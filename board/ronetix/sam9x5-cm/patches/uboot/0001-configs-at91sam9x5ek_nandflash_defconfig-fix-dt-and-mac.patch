@@ -1,3 +1,11 @@
+configs: at91sam9x5ek_nandflash_defconfig: fix the DT and the MAC
+
+Use the at91sam9x35ek device tree, and a random MAC address when
+none is set in the environment.
+
+Upstream: N/A, Ronetix board specific
+Signed-off-by: Ilko Iliev <iliev@ronetix.at>
+
 --- a/configs/at91sam9x5ek_nandflash_defconfig
 +++ b/configs/at91sam9x5ek_nandflash_defconfig
 @@ -10,7 +10,7 @@

@@ -1,9 +1,14 @@
 From f8af13abb3a7a0629245fc58a6c0f8e68a346226 Mon Sep 17 00:00:00 2001
 From: Ilko Iliev <iliev@ronetix.at>
 Date: Mon, 24 Feb 2025 10:09:13 +0100
-Subject: [PATCH 3/3] sama5d3xek_nandflash_defconfig - add random MAC address
+Subject: [PATCH] sama5d3xek_nandflash_defconfig - add random MAC address
  and enable KSZ90x1 driver
 
+Use a random MAC address when none is set in the environment, and
+enable the driver for the KSZ9131 Ethernet PHY of the SAMA5D3X-CM.
+
+Upstream: N/A, Ronetix board specific
+Signed-off-by: Ilko Iliev <iliev@ronetix.at>
 ---
  configs/sama5d3xek_nandflash_defconfig | 3 +++
  1 file changed, 3 insertions(+)

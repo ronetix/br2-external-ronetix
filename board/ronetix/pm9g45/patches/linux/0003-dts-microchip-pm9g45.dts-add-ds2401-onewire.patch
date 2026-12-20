@@ -1,3 +1,11 @@
+dts: microchip: pm9g45.dts: add the DS2401 1-Wire bus
+
+The DS2401 silicon serial number is on a 1-Wire bus on PA31
+(open drain). Add a w1-gpio node for it.
+
+Upstream: not submitted yet
+Signed-off-by: Ilko Iliev <iliev@ronetix.at>
+
 --- a/arch/arm/boot/dts/microchip/pm9g45.dts
 +++ b/arch/arm/boot/dts/microchip/pm9g45.dts
 @@ -189,4 +189,9 @@

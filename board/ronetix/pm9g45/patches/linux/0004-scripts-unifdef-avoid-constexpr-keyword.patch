@@ -21,6 +21,7 @@ scripts/unifdef.c, so one patch covers all of them regardless of
 which kernel commit/tag each board is pinned to. See
 board/ronetix/README.md for which boards this applies to.
 
+Upstream: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=10f94d8fcc0880c93d7697184fe199022792a61c
 Signed-off-by: Ilko Iliev <iliev@ronetix.at>
 
 --- a/scripts/unifdef.c	2026-09-14 10:04:26.578362247 +0000

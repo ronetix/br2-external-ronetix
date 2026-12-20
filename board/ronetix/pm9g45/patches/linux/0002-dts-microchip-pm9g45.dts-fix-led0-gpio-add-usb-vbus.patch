@@ -1,3 +1,11 @@
+dts: microchip: pm9g45.dts: fix the led0 GPIO, add the USB VBUS GPIOs
+
+led0 is on PD30, not PD0. PD0 and PD8 switch the VBUS of the two
+OHCI ports, so describe them as atmel,vbus-gpio.
+
+Upstream: not submitted yet
+Signed-off-by: Ilko Iliev <iliev@ronetix.at>
+
 --- a/arch/arm/boot/dts/microchip/pm9g45.dts
 +++ b/arch/arm/boot/dts/microchip/pm9g45.dts
 @@ -147,6 +147,8 @@

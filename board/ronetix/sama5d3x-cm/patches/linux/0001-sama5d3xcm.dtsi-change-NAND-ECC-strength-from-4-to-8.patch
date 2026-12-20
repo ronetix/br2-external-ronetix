@@ -13,6 +13,7 @@ node was converted to the generic NAND ECC bindings
 (nand-ecc-strength / nand-ecc-step-size), so the equivalent change is
 now against nand-ecc-strength instead of atmel,pmecc-cap.
 
+Upstream: not submitted yet
 Signed-off-by: Ilko Iliev <iliev@ronetix.at>
 ---
  arch/arm/boot/dts/sama5d3xcm.dtsi | 2 +-
