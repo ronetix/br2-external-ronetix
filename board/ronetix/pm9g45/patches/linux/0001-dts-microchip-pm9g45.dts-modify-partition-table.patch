@@ -34,13 +34,13 @@ index c349fd375..d46c742ab 100644
 -							label = "bareboxenv2";
 -							reg = <0x200000 0x300000>;
 +						ubootenv2@140000 {
-+							label = "uboot env";
++							label = "uboot env redundant";
 +							reg = <0x140000 0x40000>;
 +						};
 +
 +						dtb@180000 {
 +							label = "device tree";
-+							reg = <0x180000 0x800000>;
++							reg = <0x180000 0x80000>;
  						};
  
 -						kernel@500000 {
